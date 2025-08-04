@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 
 class UserController extends Controller
@@ -79,5 +80,33 @@ class UserController extends Controller
     // Mengembalikan data nama pengguna yang sedang login
     return response()->json(['name' => $user->name]);
 }
+
+
+public function updateProfile(Request $request)
+{
+    $user = Auth::user();
+
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|string|email|max:255',
+        'password' => 'nullable|string|min:8',
+        'no_hp' => 'nullable|string|max:20',
+        'alamat' => 'nullable|string|max:255',
+    ]);
+
+    $user->name = $request->name;
+    $user->email = $request->email;
+    $user->no_hp = $request->no_hp;
+    $user->alamat = $request->alamat;
+
+    if ($request->filled('password')) {
+        $user->password = bcrypt($request->password);
+    }
+
+    $user->save();
+
+    return response()->json(['message' => 'Profil berhasil diperbarui']);
+}
+
 
 }

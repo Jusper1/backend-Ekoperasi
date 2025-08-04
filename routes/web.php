@@ -7,11 +7,13 @@ Route::get('/', function () {
 });
 
 use App\Http\Controllers\FinancialController;
-use App\Http\Controllers\StokBahanController;
+use App\Http\Controllers\Admin\StokbahanController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\OrderWebController;
+use App\Http\Controllers\Admin\OrderItemController;
+
 
 // Login Form
 Route::get('/admin/login', [AdminLoginController::class, 'showLoginForm'])->name('admin.login');
@@ -45,6 +47,15 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/{id}', [ProductController::class, 'destroy'])->name('destroy');
     });
 
+    Route::prefix('admin/stokbahan')->name('admin.stokbahan.')->group(function () {
+    Route::get('/', [StokbahanController::class, 'index'])->name('index');
+    Route::get('/create', [StokbahanController::class, 'create'])->name('create');
+    Route::post('/', [StokbahanController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [StokbahanController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [StokbahanController::class, 'update'])->name('update');
+    Route::delete('/{id}', [StokbahanController::class, 'destroy'])->name('destroy');
+    });
+
     Route::prefix('admin/user')->name('admin.user.')->group(function () {
     Route::get('/', [UserController::class, 'index'])->name('index');
     Route::get('/create', [UserController::class, 'create'])->name('create');
@@ -55,7 +66,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
     });
 
     Route::get('/admin/financial', [FinancialController::class, 'index'])->name('admin.financial')->middleware(['auth', 'admin']);
-
+    Route::put('/admin/orders/{id}/update-status', [OrderWebController::class, 'updateStatus'])->name('admin.orders.updateStatus');
+    Route::get('/admin/orders/{orderId}/items', [OrderItemController::class, 'index'])->name('admin.orders.items');
+    Route::get('/admin/orders/{id}/items', [OrderItemController::class, 'index'])->name('admin.orders.items');
 
 });
 

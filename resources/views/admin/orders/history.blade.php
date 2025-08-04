@@ -16,6 +16,7 @@
                 <th>Status</th>
                 <th>Total Harga</th>
                 <th>Tanggal</th>
+                <th>Aksi</th> <!-- Tambahan kolom aksi -->
             </tr>
         </thead>
         <tbody>
@@ -34,10 +35,13 @@
                 </td>
                 <td>Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
                 <td>{{ $order->created_at->format('d M Y H:i') }}</td>
+                <td>
+                    <a href="{{ route('admin.orders.items', $order->id) }}" class="btn btn-sm btn-info">Lihat Detail</a>
+                </td>
             </tr>
             @empty
             <tr>
-                <td colspan="7" class="text-center">Tidak ada riwayat pesanan.</td>
+                <td colspan="8" class="text-center">Tidak ada riwayat pesanan.</td>
             </tr>
             @endforelse
         </tbody>

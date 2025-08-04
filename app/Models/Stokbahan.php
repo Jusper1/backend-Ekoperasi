@@ -8,4 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class Stokbahan extends Model
 {
     use HasFactory;
+
+      protected $fillable = [
+        'name',
+        'stock_quantity',
+        'unit',
+        'purchase_price',
+        'supplier',
+    ];
 }

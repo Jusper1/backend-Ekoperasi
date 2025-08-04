@@ -49,6 +49,10 @@
         <i class="bi bi-box"></i> Product
     </a>
 
+    <a href="{{ route('admin.stokbahan.index') }}" class="{{ Request::routeIs('admin.stokbahan.*') ? 'active' : '' }}">
+    <i class="bi bi-archive"></i> Stok Bahan
+     </a>
+
     <a href="{{ route('admin.orders.index') }}" class="{{ Request::routeIs('admin.orders.index') ? 'active' : '' }}">
         <i class="bi-border-all"></i> List Pesanan
     </a>

@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class OrderItem extends Model
 {
@@ -14,7 +15,7 @@ class OrderItem extends Model
         'product_id',
         'quantity',
         'price',
-        
+
     ];
 
     /**
@@ -25,7 +26,11 @@ class OrderItem extends Model
         return $this->belongsTo(Order::class);
     }
 
-    
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+
     protected static function booted()
     {
         static::creating(function ($order) {
@@ -33,5 +38,5 @@ class OrderItem extends Model
             $order->batch_id = $order->user_id . '-' . now()->timestamp;
         });
     }
-    
+
 }
