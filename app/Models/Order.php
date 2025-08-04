@@ -31,5 +31,16 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function creditOrder()
+{
+    return $this->hasOne(CreditOrder::class);
+}
+
+public function credit()
+{
+    return $this->hasOne(Credit::class);
+}
+
+
 
 }

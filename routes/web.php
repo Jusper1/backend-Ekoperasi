@@ -7,12 +7,13 @@ Route::get('/', function () {
 });
 
 use App\Http\Controllers\FinancialController;
-use App\Http\Controllers\Admin\StokbahanController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\OrderWebController;
 use App\Http\Controllers\Admin\OrderItemController;
+use App\Http\Controllers\Admin\StokbahanController;
+use App\Http\Controllers\Admin\CreditAdminController;
 
 
 // Login Form
@@ -30,8 +31,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     });
-
-
 
     Route::prefix('admin/orders')->name('admin.orders.')->group(function () {
         Route::get('/', [OrderWebController::class, 'index'])->name('index');
@@ -69,6 +68,18 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/orders/{id}/update-status', [OrderWebController::class, 'updateStatus'])->name('admin.orders.updateStatus');
     Route::get('/admin/orders/{orderId}/items', [OrderItemController::class, 'index'])->name('admin.orders.items');
     Route::get('/admin/orders/{id}/items', [OrderItemController::class, 'index'])->name('admin.orders.items');
+
+   Route::prefix('admin')->name('admin.')->group(function () {
+    // ⬇️ Letakkan history di atas
+    Route::get('/credits/history', [CreditAdminController::class, 'history'])->name('credits.history');
+
+    // ⬇️ Baru letakkan yang pakai {id}
+    Route::get('/credits', [CreditAdminController::class, 'indexWeb'])->name('credits.index');
+    Route::get('/credits/{id}', [CreditAdminController::class, 'show'])->name('credits.show');
+    Route::post('/credits/{id}/mark-paid', [CreditAdminController::class, 'markAsPaidWeb'])->name('credits.markPaid');
+});
+
+
 
 });
 

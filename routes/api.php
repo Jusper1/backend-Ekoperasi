@@ -1,16 +1,17 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\FinancialController;
-use App\Http\Controllers\HomepageController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\OrderItemController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\StokbahanController;
-use App\Http\Controllers\UnexpectedExpenseController;
-use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\CreditController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\HomepageController;
+use App\Http\Controllers\FinancialController;
+use App\Http\Controllers\OrderItemController;
+use App\Http\Controllers\StokbahanController;
+use App\Http\Controllers\UnexpectedExpenseController;
 
 
 
@@ -52,6 +53,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/users/{id}', [UserController::class, 'show']);
     Route::put('/users/{id}', [UserController::class, 'update']);
     Route::put('/update-profile', [UserController::class, 'updateProfile']);
+
+    // route untuk kredit
+    Route::get('/credits', [CreditController::class, 'myCredits']);
+    Route::post('/credits/{id}/pay', [CreditController::class, 'payCredit']);
+    Route::get('/credits/{id}/payments', [CreditController::class, 'creditPayments']);
 
 
 

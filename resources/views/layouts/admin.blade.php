@@ -61,6 +61,14 @@
         <i class="bi-clock-history"></i> Riwayat Pesanan
     </a>
 
+    <a href="{{ route('admin.credits.index') }}" class="{{ Request::routeIs('admin.credits.*') ? 'active' : '' }}">
+    <i class="bi bi-credit-card"></i> Kredit
+    </a>
+
+<a href="{{ route('admin.credits.history') }}" class="{{ Request::routeIs('admin.credits.history') ? 'active' : '' }}">
+    <i class="bi bi-card-checklist"></i> Riwayat Kredit
+</a>
+
     <a href="{{ route('admin.user.index') }}" class="{{ Request::routeIs('admin.user.*') ? 'active' : '' }}">
         <i class="bi bi-people"></i> User
     </a>

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\CreditOrder;
+
 
 class OrderController extends Controller
 {
@@ -21,9 +23,12 @@ class OrderController extends Controller
          return response()->json($orders);
      }
 
+
+
     public function store(Request $request)
-    {
-        // Validasi input
+{
+    try {
+        // Validasi
         $validator = Validator::make($request->all(), [
             'user_id' => 'required|exists:users,id',
             'payment_method' => 'required|string',
@@ -37,11 +42,37 @@ class OrderController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        // Buat pesanan baru
-        $order = Order::create($request->all());
+        // Tambahkan default status jika tidak dikirim
+        $data = $request->all();
+        if (!isset($data['status'])) {
+            $data['status'] = 'pending';
+        }
+
+        // Buat order
+        $order = Order::create($data);
+
+        // Jika bayar pakai kredit, buat entry di credit_orders
+        if (strtolower($order->payment_method) === 'credit') {
+            CreditOrder::create([
+                'order_id' => $order->id,
+                'total_credit' => $order->total_price,
+                'credit_remaining' => $order->total_price,
+                'status' => 'active',
+                // 'due_date' => now()->addMonths(1),
+                // 'interest_rate' => 0,
+            ]);
+        }
 
         return response()->json($order, 201);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'message' => 'Terjadi kesalahan saat menyimpan pesanan',
+            'error' => $e->getMessage()
+        ], 500);
     }
+}
+
 
     /**
      * Menampilkan detail pesanan berdasarkan ID.
