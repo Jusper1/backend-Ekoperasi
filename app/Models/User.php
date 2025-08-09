@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'no_hp',
         'alamat',
+        'is_profile_complete',
     ];
 
     /**

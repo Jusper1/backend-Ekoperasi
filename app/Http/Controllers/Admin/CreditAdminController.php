@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use App\Models\CreditOrder;
 use App\Models\CreditPayment;
 use Illuminate\Http\Request;
@@ -27,22 +28,32 @@ class CreditAdminController extends Controller
      * Menandai kredit sebagai lunas manual
      */
     public function markAsPaid($id)
-    {
-        $credit = CreditOrder::with('order.user')->find($id);
+{
+    $credit = CreditOrder::with('order.user')->find($id);
 
-        if (!$credit) {
-            return response()->json(['message' => 'Credit order not found'], 404);
-        }
-
-        $credit->status = 'paid';
-        $credit->credit_remaining = 0;
-        $credit->save();
-
-        return response()->json([
-            'message' => 'Credit marked as paid manually',
-            'credit' => $credit,
-        ]);
+    if (!$credit) {
+        return response()->json(['message' => 'Credit order not found'], 404);
     }
+
+    // Catat pembayaran manual sebagai full payment
+    CreditPayment::create([
+        'credit_order_id' => $credit->id,
+        'amount' => $credit->credit_remaining,
+        'paid_at' => Carbon::now(),
+        'note' => 'Pembayaran lunas',
+    ]);
+
+    // Update status kredit
+    $credit->credit_remaining = 0;
+    $credit->status = 'paid';
+    $credit->save();
+
+    return response()->json([
+        'message' => 'Kredit berhasil ditandai lunas.',
+        'credit' => $credit,
+    ]);
+}
+
 
     /**
      * Menampilkan riwayat pembayaran dari satu kredit
@@ -77,17 +88,26 @@ public function show($id)
     return view('admin.credits.show', compact('credit'));
 }
 
-public function markAsPaidWeb($id)
-{
-    $credit = CreditOrder::findOrFail($id);
-    $credit->credit_remaining = 0;
-    $credit->status = 'paid';
-    $credit->save();
+    public function markAsPaidWeb($id)
+    {
+        $credit = CreditOrder::findOrFail($id);
 
-    return redirect()->route('admin.credits.index')->with('success', 'Kredit berhasil ditandai lunas.');
-}
+        // Catat pembayaran ke tabel riwayat
+        CreditPayment::create([
+            'credit_order_id' => $credit->id,
+            'amount' => $credit->credit_remaining,
+            'paid_at' => Carbon::now(),
+            'note' => 'Pembayaran Lunas',
+        ]);
 
-public function history()
+        $credit->credit_remaining = 0;
+        $credit->status = 'paid';
+        $credit->save();
+
+        return redirect()->route('admin.credits.index')->with('success', 'Kredit berhasil ditandai lunas.');
+    }
+
+    public function history()
 {
     $credits = CreditOrder::with('order.user')
                 ->where('status', 'paid')

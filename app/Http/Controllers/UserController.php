@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
     public function index()
     {
         $users = User::all();
-
         return response()->json($users);
     }
 
@@ -37,76 +37,47 @@ class UserController extends Controller
             'no_hp' => $user->no_hp,
             'alamat' => $user->alamat,
             'role' => $user->role,
+            'is_profile_complete' => (bool) $user->is_profile_complete,
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function updateProfile(Request $request)
     {
-        // Validasi input
+        $user = Auth::user();
+
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255',
-            'password' => 'nullable|string|min:8', // Password bersifat opsional
+            'name'   => 'required|string|max:255',
+            'email'  => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'nullable|string',
+            'no_hp'  => 'required|string|max:20',
+            'alamat' => 'required|string|max:255',
         ]);
 
-        // Cari user berdasarkan ID
-        $user = User::find($id);
+        $user->name   = $request->name;
+        $user->email  = $request->email;
+        $user->no_hp  = $request->no_hp;
+        $user->alamat = $request->alamat;
 
-        if (!$user) {
-            return response()->json(['message' => 'User not found'], 404);
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
         }
 
-        // Update data user
-        $user->name = $request->name;
-        $user->email = $request->email;
+        // Saat profil dilengkapi → tandai sudah lengkap
+        $user->is_profile_complete = true;
 
-        if ($request->password) {
-            $user->password = bcrypt($request->password);
-        }
+        $user->save();
 
-        $user->save(); // Simpan perubahan
-
-        return response()->json(['message' => 'User updated successfully']);
+        return response()->json([
+            'message' => 'Profil berhasil diperbarui',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'no_hp' => $user->no_hp,
+                'alamat' => $user->alamat,
+                'role' => $user->role,
+                'is_profile_complete' => (bool) $user->is_profile_complete,
+            ]
+        ]);
     }
-
-    public function homepage(Request $request)
-{
-    $user = $request->user();  // Ambil user yang sedang login
-
-    if (!$user) {
-        return response()->json(['message' => 'User not authenticated'], 401);
-    }
-
-    // Mengembalikan data nama pengguna yang sedang login
-    return response()->json(['name' => $user->name]);
-}
-
-
-public function updateProfile(Request $request)
-{
-    $user = Auth::user();
-
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|string|email|max:255',
-        'password' => 'nullable|string|min:8',
-        'no_hp' => 'nullable|string|max:20',
-        'alamat' => 'nullable|string|max:255',
-    ]);
-
-    $user->name = $request->name;
-    $user->email = $request->email;
-    $user->no_hp = $request->no_hp;
-    $user->alamat = $request->alamat;
-
-    if ($request->filled('password')) {
-        $user->password = bcrypt($request->password);
-    }
-
-    $user->save();
-
-    return response()->json(['message' => 'Profil berhasil diperbarui']);
-}
-
-
 }

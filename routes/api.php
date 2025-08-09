@@ -52,7 +52,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/users', [UserController::class, 'index']);
     Route::get('/users/{id}', [UserController::class, 'show']);
     Route::put('/users/{id}', [UserController::class, 'update']);
-    Route::put('/update-profile', [UserController::class, 'updateProfile']);
+    Route::put('/profile/update', [UserController::class, 'updateProfile']);
+
+
 
     // route untuk kredit
     Route::get('/credits', [CreditController::class, 'myCredits']);

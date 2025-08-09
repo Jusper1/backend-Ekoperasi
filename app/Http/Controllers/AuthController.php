@@ -46,11 +46,11 @@ class AuthController extends Controller
             'email' => 'required|string|email',
             'password' => 'required|string',
         ]);
-    
+
         if (Auth::attempt($credentials)) {
             $user = Auth::user();
             $token = $user->createToken('auth_token')->plainTextToken;
-    
+
             return response()->json([
                 'access_token' => $token,
                 'user' => [
@@ -58,13 +58,16 @@ class AuthController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,        // Mengembalikan role
+                    'no_hp' => $user->no_hp,
+                    'alamat' => $user->alamat,
+                    'is_profile_complete' => (bool) $user->is_profile_complete,
                 ]
             ]);
         } else {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
     }
-    
+
     // Fungsi Logout
     public function logout(Request $request)
     {
@@ -76,6 +79,6 @@ class AuthController extends Controller
             return response()->json(['message' => 'Pengguna tidak ditemukan atau belum login.'], 401);
         }
     }
-    
+
 
 }

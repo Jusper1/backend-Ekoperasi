@@ -23,18 +23,23 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:6',
+            'name'  => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'nullable|min:6', // boleh kosong, nanti dibuat otomatis
         ]);
+
+        // Jika admin tidak mengisi password → buat password sementara
+        $password = $request->password ?: 'password123';
 
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'password' => Hash::make($password),
+            'is_profile_complete' => false // supaya nanti di mobile diarahkan melengkapi profil
         ]);
 
-        return redirect()->route('admin.users.index')->with('success', 'User berhasil ditambahkan.');
+        return redirect()->route('admin.user.index')
+            ->with('success', 'User berhasil ditambahkan. Password sementara: ' . $password);
     }
 
     public function edit($id)
@@ -48,20 +53,24 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name'  => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|min:6',
         ]);
 
-        $user->update([
-            'name' => $request->name,
+        $updateData = [
+            'name'  => $request->name,
             'email' => $request->email,
-        ]);
+        ];
 
-        if ($request->password) {
-            $user->update(['password' => Hash::make($request->password)]);
+        // Update password hanya jika diisi
+        if ($request->filled('password')) {
+            $updateData['password'] = Hash::make($request->password);
         }
 
-        return redirect()->route('admin.users.index')->with('success', 'User berhasil diperbarui.');
+        $user->update($updateData);
+
+        return redirect()->route('admin.user.index')->with('success', 'User berhasil diperbarui.');
     }
 
     public function destroy($id)
