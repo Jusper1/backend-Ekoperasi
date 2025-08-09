@@ -259,32 +259,49 @@ class FinancialController extends Controller
     }
 
     // Tampilan web untuk admin (dashboard laporan keuangan)
-public function index()
+public function index(Request $request)
 {
-    $month = Carbon::now()->month;
-    $year = Carbon::now()->year;
+    $filter = $request->query('filter', 'harian'); // default harian
+    $date = Carbon::now('Asia/Jakarta');
 
-    $incomeData = Order::where('status', 'completed')
-        ->whereMonth('created_at', $month)
-        ->whereYear('created_at', $year)
-        ->get();
+    $incomeQuery = Order::where('status', 'completed');
+    $expenseQuery = Stokbahan::query();
+    $unexpectedQuery = UnexpectedExpense::query();
 
-    $expenseData = Stokbahan::whereMonth('created_at', $month)
-        ->whereYear('created_at', $year)
-        ->get();
+    if ($filter === 'harian') {
+        $incomeQuery->whereDate('created_at', $date->toDateString());
+        $expenseQuery->whereDate('created_at', $date->toDateString());
+        $unexpectedQuery->whereDate('created_at', $date->toDateString());
+    } elseif ($filter === 'mingguan') {
+        $startOfWeek = $date->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+        $endOfWeek = $date->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+        $incomeQuery->whereBetween('created_at', [$startOfWeek, $endOfWeek]);
+        $expenseQuery->whereBetween('created_at', [$startOfWeek, $endOfWeek]);
+        $unexpectedQuery->whereBetween('created_at', [$startOfWeek, $endOfWeek]);
+    } elseif ($filter === 'bulanan') {
+        $incomeQuery->whereMonth('created_at', $date->month)->whereYear('created_at', $date->year);
+        $expenseQuery->whereMonth('created_at', $date->month)->whereYear('created_at', $date->year);
+        $unexpectedQuery->whereMonth('created_at', $date->month)->whereYear('created_at', $date->year);
+    } elseif ($filter === 'tahunan') {
+        $incomeQuery->whereYear('created_at', $date->year);
+        $expenseQuery->whereYear('created_at', $date->year);
+        $unexpectedQuery->whereYear('created_at', $date->year);
+    }
 
-    $unexpectedExpenses = UnexpectedExpense::whereMonth('created_at', $month)
-        ->whereYear('created_at', $year)
-        ->get();
+    $incomeData = $incomeQuery->get();
+    $expenseData = $expenseQuery->get();
+    $unexpectedExpenses = $unexpectedQuery->get();
 
     return view('admin.financial.index', [
         'incomeData' => $incomeData,
         'expenseData' => $expenseData,
         'unexpectedExpenses' => $unexpectedExpenses,
-        'month' => $month,
-        'year' => $year,
+        'month' => $date->month,
+        'year' => $date->year,
+        'filter' => $filter,
     ]);
 }
+
 
 
 }

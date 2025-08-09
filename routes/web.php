@@ -64,7 +64,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/{id}', [UserController::class, 'destroy'])->name('destroy');
     });
 
-    Route::get('/admin/financial', [FinancialController::class, 'index'])->name('admin.financial')->middleware(['auth', 'admin']);
+    Route::prefix('admin/financial')->name('admin.financial.')->group(function () {
+    Route::get('/', [FinancialController::class, 'index'])->name('index');
+    });
+
     Route::put('/admin/orders/{id}/update-status', [OrderWebController::class, 'updateStatus'])->name('admin.orders.updateStatus');
     Route::get('/admin/orders/{orderId}/items', [OrderItemController::class, 'index'])->name('admin.orders.items');
     Route::get('/admin/orders/{id}/items', [OrderItemController::class, 'index'])->name('admin.orders.items');

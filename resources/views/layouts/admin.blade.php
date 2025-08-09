@@ -73,7 +73,7 @@
         <i class="bi bi-people"></i> User
     </a>
 
-    <a href="{{ route('admin.financial') }}" class="{{ Request::routeIs('admin.financial') ? 'active' : '' }}">
+    <a href="{{ route('admin.financial.index') }}" class="{{ Request::routeIs('admin.financial') ? 'active' : '' }}">
     <i class="bi bi-cash-stack"></i> Laporan Keuangan
     </a>
 
