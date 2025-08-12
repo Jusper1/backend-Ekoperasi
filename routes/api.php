@@ -11,6 +11,7 @@ use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\StokbahanController;
+use App\Http\Controllers\MobileCreditAdminController;
 use App\Http\Controllers\UnexpectedExpenseController;
 
 
@@ -53,13 +54,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/users/{id}', [UserController::class, 'show']);
     Route::put('/users/{id}', [UserController::class, 'update']);
     Route::put('/profile/update', [UserController::class, 'updateProfile']);
+    Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleAccountStatus']);
 
 
-
-    // route untuk kredit
+    // route untuk kredit customer
     Route::get('/credits', [CreditController::class, 'myCredits']);
     Route::post('/credits/{id}/pay', [CreditController::class, 'payCredit']);
     Route::get('/credits/{id}/payments', [CreditController::class, 'creditPayments']);
+    // route untuk kredit admin
+    Route::get('/credits/active', [MobileCreditAdminController::class, 'activeCredits']);
+    Route::post('/credits/{id}/mark-paid', [MobileCreditAdminController::class, 'markAsPaid']);
+    Route::get('/credits/{id}/detail', [MobileCreditAdminController::class, 'creditDetail']);
+    Route::get('/credits/{id}/history', [MobileCreditAdminController::class, 'creditHistory']);
+
 
 
 

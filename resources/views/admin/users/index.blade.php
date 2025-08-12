@@ -17,7 +17,8 @@
                 <th>Nama</th>
                 <th>Email</th>
                 <th>Role</th>
-                {{-- <th>Aksi</th> --}}
+                <th>Status</th>
+                <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -27,18 +28,37 @@
                 <td>{{ $user->name }}</td>
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role ?? '-' }}</td>
-                {{-- <td>
+                <td>
+                    @if($user->is_active)
+                        <span class="badge bg-success">Aktif</span>
+                    @else
+                        <span class="badge bg-secondary">Nonaktif</span>
+                    @endif
+                </td>
+                <td>
+                    {{-- <!-- Tombol Edit -->
                     <a href="{{ route('admin.user.edit', $user->id) }}" class="btn btn-sm btn-warning">Edit</a>
+
+                    <!-- Tombol Hapus -->
                     <form action="{{ route('admin.user.destroy', $user->id) }}" method="POST" style="display:inline-block;">
                         @csrf
                         @method('DELETE')
                         <button onclick="return confirm('Yakin ingin menghapus user ini?')" class="btn btn-sm btn-danger">Hapus</button>
+                    </form> --}}
+
+                    <!-- Tombol Aktif/Nonaktif -->
+                    <form action="{{ route('admin.user.toggleStatus', $user->id) }}" method="POST" style="display:inline;">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-sm {{ $user->is_active ? 'btn-danger' : 'btn-success' }}">
+                            {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                        </button>
                     </form>
-                </td> --}}
+                </td>
             </tr>
             @empty
             <tr>
-                <td colspan="5" class="text-center">Belum ada data user.</td>
+                <td colspan="6" class="text-center">Belum ada data user.</td>
             </tr>
             @endforelse
         </tbody>

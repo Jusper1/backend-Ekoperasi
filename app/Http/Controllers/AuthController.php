@@ -49,24 +49,33 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $user = Auth::user();
+
+            // Tambahkan pengecekan aktif/nonaktif
+            if (!$user->is_active) {
+                Auth::logout();
+                return response()->json(['message' => 'Akun Anda nonaktifkan silakan aktifkan ke admin'], 403);
+            }
+
             $token = $user->createToken('auth_token')->plainTextToken;
 
             return response()->json([
                 'access_token' => $token,
                 'user' => [
-                    'id' => $user->id,            // Tambahkan ID user
+                    'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role,        // Mengembalikan role
+                    'role' => $user->role,
                     'no_hp' => $user->no_hp,
                     'alamat' => $user->alamat,
                     'is_profile_complete' => (bool) $user->is_profile_complete,
+                    'is_active' => (bool) $user->is_active
                 ]
             ]);
         } else {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
     }
+
 
     // Fungsi Logout
     public function logout(Request $request)

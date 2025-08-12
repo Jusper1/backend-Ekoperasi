@@ -78,4 +78,14 @@ class UserController extends Controller
         User::destroy($id);
         return back()->with('success', 'User berhasil dihapus.');
     }
+
+    public function toggleStatus($id)
+    {
+        $user = User::findOrFail($id);
+        $user->is_active = !$user->is_active;
+        $user->save();
+
+        return back()->with('success', 'Status akun berhasil diubah.');
+    }
+
 }

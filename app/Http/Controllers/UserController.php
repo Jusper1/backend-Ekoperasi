@@ -80,4 +80,24 @@ class UserController extends Controller
             ]
         ]);
     }
+
+    public function toggleAccountStatus($id)
+{
+    $user = User::find($id);
+
+    if (!$user) {
+        return response()->json(['success' => false, 'message' => 'User not found'], 404);
+    }
+
+    // Balik status aktif/nonaktif
+    $user->is_active = !$user->is_active;
+    $user->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => $user->is_active ? 'Akun diaktifkan' : 'Akun dinonaktifkan',
+        'user' => $user
+    ]);
+}
+
 }

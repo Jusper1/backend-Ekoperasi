@@ -26,4 +26,10 @@ class CreditOrder extends Model
     {
         return $this->hasMany(CreditPayment::class);
     }
+
+    // Accessor untuk credit_total agar bisa dipanggil di controller
+    public function getCreditTotalAttribute()
+    {
+        return $this->total_credit;
+    }
 }
