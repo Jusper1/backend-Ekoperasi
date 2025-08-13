@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <title>Admin Dashboard</title>
 
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap CSS lama -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap CSS tambahan -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons (optional) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -43,44 +46,40 @@
 <div class="d-flex">
     <!-- Sidebar -->
     <div class="sidebar p-3">
-    <h5 class="text-white">Admin Menu</h5>
+        <h5 class="text-white">Admin Menu</h5>
 
-    <a href="{{ route('admin.product.index') }}" class="{{ Request::routeIs('admin.product.*') ? 'active' : '' }}">
-        <i class="bi bi-box"></i> Product
-    </a>
+        <a href="{{ route('admin.product.index') }}" class="{{ Request::routeIs('admin.product.*') ? 'active' : '' }}">
+            <i class="bi bi-box"></i> Product
+        </a>
 
-    <a href="{{ route('admin.stokbahan.index') }}" class="{{ Request::routeIs('admin.stokbahan.*') ? 'active' : '' }}">
-    <i class="bi bi-archive"></i> Stok Bahan
-     </a>
+        <a href="{{ route('admin.stokbahan.index') }}" class="{{ Request::routeIs('admin.stokbahan.*') ? 'active' : '' }}">
+            <i class="bi bi-archive"></i> Stok Bahan
+        </a>
 
-    <a href="{{ route('admin.orders.index') }}" class="{{ Request::routeIs('admin.orders.index') ? 'active' : '' }}">
-        <i class="bi-border-all"></i> List Pesanan
-    </a>
+        <a href="{{ route('admin.orders.index') }}" class="{{ Request::routeIs('admin.orders.index') ? 'active' : '' }}">
+            <i class="bi-border-all"></i> List Pesanan
+        </a>
 
-    <a href="{{ route('admin.orders.history') }}" class="{{ Request::routeIs('admin.orders.history') ? 'active' : '' }}">
-        <i class="bi-clock-history"></i> Riwayat Pesanan
-    </a>
+        <a href="{{ route('admin.orders.history') }}" class="{{ Request::routeIs('admin.orders.history') ? 'active' : '' }}">
+            <i class="bi-clock-history"></i> Riwayat Pesanan
+        </a>
 
-    <a href="{{ route('admin.credits.index') }}" class="{{ Request::routeIs('admin.credits.*') ? 'active' : '' }}">
-    <i class="bi bi-credit-card"></i> Kredit
-    </a>
+        <a href="{{ route('admin.credits.index') }}" class="{{ Request::routeIs('admin.credits.*') ? 'active' : '' }}">
+            <i class="bi bi-credit-card"></i> Kredit
+        </a>
 
-<a href="{{ route('admin.credits.history') }}" class="{{ Request::routeIs('admin.credits.history') ? 'active' : '' }}">
-    <i class="bi bi-card-checklist"></i> Riwayat Kredit
-</a>
+        <a href="{{ route('admin.credits.history') }}" class="{{ Request::routeIs('admin.credits.history') ? 'active' : '' }}">
+            <i class="bi bi-card-checklist"></i> Riwayat Kredit
+        </a>
 
-    <a href="{{ route('admin.user.index') }}" class="{{ Request::routeIs('admin.user.*') ? 'active' : '' }}">
-        <i class="bi bi-people"></i> User
-    </a>
+        <a href="{{ route('admin.user.index') }}" class="{{ Request::routeIs('admin.user.*') ? 'active' : '' }}">
+            <i class="bi bi-people"></i> User
+        </a>
 
-    <a href="{{ route('admin.financial.index') }}" class="{{ Request::routeIs('admin.financial') ? 'active' : '' }}">
-    <i class="bi bi-cash-stack"></i> Laporan Keuangan
-    </a>
-
-
-</div>
-
-
+        <a href="{{ route('admin.financial.index') }}" class="{{ Request::routeIs('admin.financial') ? 'active' : '' }}">
+            <i class="bi bi-cash-stack"></i> Laporan Keuangan
+        </a>
+    </div>
 
     <!-- Content -->
     <div class="flex-grow-1">
@@ -99,5 +98,9 @@
         </div>
     </div>
 </div>
+
+<!-- Bootstrap JS tambahan sebelum </body> -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

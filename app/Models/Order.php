@@ -41,6 +41,10 @@ public function credit()
     return $this->hasOne(Credit::class);
 }
 
+public function items()
+{
+    return $this->hasMany(OrderItem::class);
+}
 
 
 }

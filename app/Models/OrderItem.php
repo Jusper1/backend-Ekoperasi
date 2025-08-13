@@ -36,6 +36,7 @@ class OrderItem extends Model
         static::creating(function ($order) {
             // Membuat batch_id berdasarkan user_id dan timestamp saat ini
             $order->batch_id = $order->user_id . '-' . now()->timestamp;
+            
         });
     }
 

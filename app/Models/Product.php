@@ -24,4 +24,12 @@ class Product extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    /**
+     * Relasi ke stok bahan
+     */
+    public function stokbahans()
+    {
+        return $this->hasMany(Stokbahan::class, 'product_id', 'id');
+    }
 }

@@ -8,33 +8,53 @@ use Illuminate\Http\Request;
 class ProductController extends Controller
 {
     // Method index untuk mendapatkan semua produk
-    public function index() {
-        $products = Product::all(); //eloquent
-        return response()->json([
-            'status' => 'success',
-            'data' => $products
-        ], 200);
-    }
+    public function index()
+{
+    $products = Product::all()->map(function ($product) {
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'description' => $product->description,
+            'price' => $product->price,
+            'image_url' => $product->image_url,
+            'stock_quantity' => (int) $product->stokbahans()->sum('stock_quantity'), // stok terbaru
+        ];
+    });
+
+    return response()->json([
+        'status' => 'success',
+        'data' => $products
+    ], 200);
+}
+
+
 
     // Method show untuk mendapatkan produk berdasarkan id
-    public function show($id) {
-    // Cari produk berdasarkan ID
+   public function show($id)
+{
     $product = Product::find($id);
 
-    // Jika produk ditemukan, kembalikan datanya
     if ($product) {
         return response()->json([
             'status' => 'success',
-            'data' => $product
-        ], 200); // HTTP OK
+            'data' => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'description' => $product->description,
+                'price' => $product->price,
+                'image_url' => $product->image_url,
+                'stock_quantity' => (int) $product->stokbahans()->sum('stock_quantity'), // stok terbaru
+            ]
+        ], 200);
     }
 
-    // Jika tidak ditemukan, kembalikan pesan error
     return response()->json([
         'status' => 'error',
         'message' => 'Product not found'
-    ], 404); // HTTP Not Found
+    ], 404);
 }
+
+
 
 
     // Method store untuk menambahkan produk baru
@@ -53,7 +73,7 @@ class ProductController extends Controller
         $product->description = $validatedData['description'];
         $product->price = $validatedData['price'];
         $product->image_url = $validatedData['image_url'];
-        
+
         // Simpan produk ke database
         $product->save();
 
@@ -117,5 +137,39 @@ public function update(Request $request, $id) {
         ], 404);
     }
 }
+
+public function kurangiStok($productId, $jumlah = 1)
+{
+    // Ambil stok terakhir
+    $stok = Stokbahan::where('product_id', $productId)
+                     ->orderBy('created_at', 'desc')
+                     ->first();
+
+    if (!$stok) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Stok untuk produk ini belum tersedia'
+        ], 404);
+    }
+
+    // Pastikan stok cukup
+    if ($stok->stock_quantity < $jumlah) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Stok tidak mencukupi'
+        ], 400);
+    }
+
+    // Kurangi stok
+    $stok->stock_quantity -= $jumlah;
+    $stok->save();
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Stok berhasil dikurangi',
+        'stok_terbaru' => $stok->stock_quantity
+    ]);
+}
+
 
 }

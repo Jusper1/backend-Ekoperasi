@@ -46,14 +46,20 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/{id}', [ProductController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('admin/stokbahan')->name('admin.stokbahan.')->group(function () {
+   Route::prefix('admin/stokbahan')->name('admin.stokbahan.')->group(function () {
     Route::get('/', [StokbahanController::class, 'index'])->name('index');
     Route::get('/create', [StokbahanController::class, 'create'])->name('create');
     Route::post('/', [StokbahanController::class, 'store'])->name('store');
     Route::get('/{id}/edit', [StokbahanController::class, 'edit'])->name('edit');
     Route::put('/{id}', [StokbahanController::class, 'update'])->name('update');
     Route::delete('/{id}', [StokbahanController::class, 'destroy'])->name('destroy');
-    });
+    Route::get('/{id}/detail', [StokbahanController::class, 'detail'])->name('detail');
+    Route::get('/{productId}/detail', [StokbahanController::class, 'detail'])->name('detail');
+    Route::delete('/{id}/destroy-product', [StokbahanController::class, 'destroyProduct'])->name('destroyProduct');
+    Route::post('/{productId}/tambah', [StokbahanController::class, 'tambahStok'])->name('tambah');
+    Route::post('/{productId}/kurang', [StokbahanController::class, 'kurangiStok'])->name('kurang');
+});
+
 
     Route::prefix('admin/user')->name('admin.user.')->group(function () {
     Route::get('/', [UserController::class, 'index'])->name('index');

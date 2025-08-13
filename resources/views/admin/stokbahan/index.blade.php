@@ -2,39 +2,29 @@
 
 @section('content')
 <div class="container mt-4">
-    <h3>Data Stok Bahan</h3>
-
-    <a href="{{ route('admin.stokbahan.create') }}" class="btn btn-primary mb-3">+ Tambah Stok</a>
-
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+    <h3>Stok Bahan</h3>
 
     <table class="table table-bordered">
         <thead>
             <tr>
-                <th>Nama</th>
-                <th>Jumlah</th>
+                <th>Produk</th>
+                <th>Total Jumlah</th>
                 <th>Satuan</th>
-                <th>Harga Beli</th>
-                <th>Supplier</th>
                 <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($stokbahans as $item)
+            @foreach ($products as $product)
                 <tr>
-                    <td>{{ $item->name }}</td>
-                    <td>{{ $item->stock_quantity }}</td>
-                    <td>{{ $item->unit }}</td>
-                    <td>Rp {{ number_format($item->purchase_price, 0, ',', '.') }}</td>
-                    <td>{{ $item->supplier }}</td>
+                    <td>{{ $product->name }}</td>
+                    <td>{{ $product->stokbahans->sum('stock_quantity') - $product->stokbahans->sum('expired_stock') }}</td>
+                    <td>{{ $product->stokbahans->first()->unit ?? '-' }}</td>
                     <td>
-                        <a href="{{ route('admin.stokbahan.edit', $item->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form action="{{ route('admin.stokbahan.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin hapus?')">
+                        <a href="{{ route('admin.stokbahan.detail', $product->id) }}" class="btn btn-sm btn-info">Detail</a>
+                        {{-- <form action="{{ route('admin.stokbahan.destroyProduct', $product->id) }}" method="POST" class="d-inline">
                             @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                        </form>
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hapus semua stok produk ini?')">Hapus</button>
+                        </form> --}}
                     </td>
                 </tr>
             @endforeach
