@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\OrderWebController;
 use App\Http\Controllers\Admin\OrderItemController;
 use App\Http\Controllers\Admin\StokbahanController;
+use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\Admin\CreditAdminController;
 
 
@@ -89,6 +90,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/credits/{id}/mark-paid', [CreditAdminController::class, 'markAsPaidWeb'])->name('credits.markPaid');
 });
 
+Route::get('/laporan', [FinancialReportController::class, 'index'])->name('admin.laporan.index');
 
 
 });
@@ -101,6 +103,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
 // });
 
 Route::get('/stokbahan/pdf', [StokBahanController::class, 'generatePDF'])->name('stokbahan.pdf');
+Route::get('/admin/financial', [FinancialController::class, 'index'])->name('admin.financial.index');
+
 
 
 Route::get('/financial/pdf', [FinancialController::class, 'generatePDF']);

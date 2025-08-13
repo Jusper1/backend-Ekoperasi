@@ -10,7 +10,7 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>User ID</th>
+                <th>Nama User</th>
                 <th>Metode Pembayaran</th>
                 <th>Pengiriman</th>
                 <th>Status</th>
@@ -23,9 +23,15 @@
             @forelse ($orders as $order)
             <tr>
                 <td>{{ $order->id }}</td>
-                <td>{{ $order->user_id }}</td>
+                <td>{{ $order->user->name ?? '-' }}</td>
                 <td>{{ $order->payment_method }}</td>
-                <td>{{ $order->delivery_method }}</td>
+                <td>
+                @if($order->delivery_method === 'Diantar' && $order->location)
+                    Diantar (Rp {{ number_format($order->location->delivery_fee, 0, ',', '.') }})
+                @else
+                    {{ $order->delivery_method }}
+                @endif
+            </td>
                 <td>
                     @if($order->status == 'completed')
                         <span class="badge bg-success">Selesai</span>

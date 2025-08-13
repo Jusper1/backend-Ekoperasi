@@ -6,7 +6,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\CreditOrder;
-
+use App\Models\OrderLocation;
 
 class OrderController extends Controller
 {
@@ -23,55 +23,102 @@ class OrderController extends Controller
          return response()->json($orders);
      }
 
+ // Titik kantor & tarif
+    private $officeLat = -0.3191567866067704;
+    private $officeLng = 100.37675704657606;
+    private $tarifPerKm = 100;
+
+    private function calculateDistanceKm($lat1, $lon1, $lat2, $lon2) {
+    $earthRadius = 6371; // km
+    $dLat = deg2rad($lat2 - $lat1);
+    $dLon = deg2rad($lon2 - $lon1);
+
+    $a = sin($dLat / 2) ** 2 +
+         cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+         sin($dLon / 2) ** 2;
+
+    $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+    return $earthRadius * $c;
+}
 
 
     public function store(Request $request)
 {
+    // Validasi input
+    $validator = Validator::make($request->all(), [
+        'user_id' => 'required|exists:users,id',
+        'payment_method' => 'required|string',
+        'delivery_method' => 'required|string',
+        'address' => 'nullable|string',
+        'total_price' => 'required|numeric',
+        'latitude' => 'required_if:delivery_method,Diantar|numeric',
+        'longitude' => 'required_if:delivery_method,Diantar|numeric',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
+
     try {
-        // Validasi
-        $validator = Validator::make($request->all(), [
-            'user_id' => 'required|exists:users,id',
-            'payment_method' => 'required|string',
-            'delivery_method' => 'required|string',
-            'address' => 'nullable|string',
-            'total_price' => 'required|numeric',
-            'status' => 'in:pending,process,completed,canceled',
+        // Buat order
+        $order = Order::create([
+            'user_id' => $request->user_id,
+            'payment_method' => $request->payment_method,
+            'delivery_method' => $request->delivery_method,
+            'address' => $request->delivery_method === 'Diantar' ? $request->address : null,
+            'total_price' => $request->total_price,
+            'status' => 'pending',
         ]);
 
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        // Jika metode pengiriman Diantar, buat OrderLocation & hitung ongkir
+        if ($request->delivery_method === 'Diantar') {
 
-        // Tambahkan default status jika tidak dikirim
-        $data = $request->all();
-        if (!isset($data['status'])) {
-            $data['status'] = 'pending';
-        }
+            // Titik kantor
+            $officeLat = -0.3191567866067704;
+            $officeLng = 100.37675704657606;
+            $tarifPerKm = 100;
 
-        // Buat order
-        $order = Order::create($data);
+            // Hitung jarak km
+            $distance = $this->calculateDistanceKm(
+                $officeLat, $officeLng,
+                $request->latitude, $request->longitude
+            );
 
-        // Jika bayar pakai kredit, buat entry di credit_orders
-        if (strtolower($order->payment_method) === 'credit') {
-            CreditOrder::create([
+            // Hitung ongkir
+            $deliveryFee = ceil($distance) * $tarifPerKm;
+
+            // Simpan lokasi order
+            OrderLocation::create([
                 'order_id' => $order->id,
-                'total_credit' => $order->total_price,
-                'credit_remaining' => $order->total_price,
-                'status' => 'active',
-                // 'due_date' => now()->addMonths(1),
-                // 'interest_rate' => 0,
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'address' => $request->address,
+                'distance_km' => $distance,
+                'delivery_fee' => $deliveryFee,
+            ]);
+
+            // Update total_price + address di Order
+            $order->update([
+                'total_price' => $order->total_price + $deliveryFee,
+                'address' => $request->address,
             ]);
         }
 
-        return response()->json($order, 201);
+        // Kembalikan response sukses
+        return response()->json([
+            'message' => 'Order berhasil dibuat',
+            'order' => $order->load('location')
+        ], 201);
 
     } catch (\Exception $e) {
+        \Log::error('Order Store Error: '.$e->getMessage());
         return response()->json([
-            'message' => 'Terjadi kesalahan saat menyimpan pesanan',
+            'message' => 'Internal Server Error',
             'error' => $e->getMessage()
         ], 500);
     }
 }
+
 
 
     /**

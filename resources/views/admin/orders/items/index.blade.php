@@ -22,6 +22,20 @@
                 <td>Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</td>
             </tr>
             @endforeach
+
+            {{-- Baris Ongkir --}}
+            @if($order->delivery_method === 'Diantar' && $order->location)
+            <tr>
+                <td colspan="3" class="text-end"><strong>Ongkir:</strong></td>
+                <td><strong>Rp {{ number_format($order->location->delivery_fee, 0, ',', '.') }}</strong></td>
+            </tr>
+            @endif
+
+            {{-- Total Harga --}}
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total Harga:</strong></td>
+                <td><strong>Rp {{ number_format($order->total_price, 0, ',', '.') }}</strong></td>
+            </tr>
         </tbody>
     </table>
 

@@ -46,5 +46,10 @@ public function items()
     return $this->hasMany(OrderItem::class);
 }
 
+public function location()
+{
+    return $this->hasOne(OrderLocation::class);
+}
+
 
 }
