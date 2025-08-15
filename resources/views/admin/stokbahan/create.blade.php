@@ -39,6 +39,11 @@
     <input type="text" name="keterangan" class="form-control">
 </div>
 
+<div class="mb-3">
+    <label>Tanggal Expired</label>
+    <input type="date" name="expired_at" class="form-control" required>
+</div>
+
         <button type="submit" class="btn btn-success">Simpan</button>
         <a href="{{ route('admin.stokbahan.index') }}" class="btn btn-secondary">Batal</a>
     </form>

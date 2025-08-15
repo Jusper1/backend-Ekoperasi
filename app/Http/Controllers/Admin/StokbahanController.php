@@ -31,6 +31,7 @@ class StokbahanController extends Controller
         'purchase_price' => 'required|numeric|min:0',
         'keterangan' => 'nullable|string|max:255',
         'loss_price' => 'nullable|numeric|min:0',
+        'expired_at' => 'required|date',
     ]);
 
     Stokbahan::create($request->only([
@@ -39,7 +40,8 @@ class StokbahanController extends Controller
         'unit',
         'purchase_price',
         'keterangan',
-        'loss_price'
+        'loss_price',
+        'expired_at'
     ]));
 
     return redirect()->route('admin.stokbahan.index')
@@ -75,6 +77,7 @@ public function tambahStok(Request $request, $id)
         'unit' => 'required|in:kg,liter,pcs,botol,bungkus',
         'purchase_price' => 'required|numeric|min:0',
         'keterangan' => 'nullable|string|max:255',
+        'expired_at' => 'required|date',
     ]);
 
     Stokbahan::create([
@@ -84,6 +87,7 @@ public function tambahStok(Request $request, $id)
         'purchase_price' => $request->purchase_price, // ambil dari input
         'loss_price' => 0, // tidak ada kerugian saat tambah stok
         'keterangan' => $request->keterangan,
+        'expired_at' => $request->expired_at,
     ]);
 
     return back()->with('success', 'Stok berhasil ditambah');

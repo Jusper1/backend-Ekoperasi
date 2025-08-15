@@ -26,8 +26,9 @@
                     <th>Jenis</th>
                     <th>Jumlah</th>
                     <th>Satuan</th>
-                    <th>Harga Beli</th>
-                    <th>Kerugian</th>
+                    {{-- <th>Harga Beli</th> --}}
+                    <th>Total Biaya</th>
+                    {{-- <th>Kerugian</th> --}}
                     <th>Keterangan</th>
                 </tr>
             </thead>
@@ -44,8 +45,17 @@
                     </td>
                     <td>{{ abs($item->stock_quantity) }}</td>
                     <td>{{ $item->unit }}</td>
-                    <td>Rp {{ number_format($item->purchase_price,0,',','.') }}</td>
-                    <td>Rp {{ number_format($item->loss_price,0,',','.') }}</td>
+                    {{-- <td>Rp {{ number_format($item->purchase_price,0,',','.') }}</td>
+                    <td>Rp {{ number_format($item->loss_price,0,',','.') }}</td> --}}
+                    <td>
+                    @if($item->stock_quantity > 0)
+                        {{-- Pemasukan --}}
+                        Rp {{ number_format($item->purchase_price * abs($item->stock_quantity), 0, ',', '.') }}
+                    @else
+                        {{-- Pengurangan --}}
+                        Rp {{ number_format($item->loss_price * abs($item->stock_quantity), 0, ',', '.') }}
+                    @endif
+                </td>
                     <td>{{ $item->keterangan }}</td>
                 </tr>
                 @endforeach
@@ -92,7 +102,7 @@
                 @endif
 
                 <div class="mb-3">
-                    <label for="purchase_price" class="form-label">Harga Beli</label>
+                    <label for="purchase_price" class="form-label">Harga Beli (unit)</label>
                     <input type="number" name="purchase_price" class="form-control" required>
                 </div>
 
@@ -100,6 +110,12 @@
                     <label>Keterangan (Opsional)</label>
                     <input type="text" name="keterangan" class="form-control">
                 </div>
+
+                <div class="mb-3">
+                    <label>Tanggal Expired</label>
+                    <input type="date" name="expired_at" class="form-control" required>
+                </div>
+
 
                 <input type="hidden" name="expired_stock" value="0">
             </div>
@@ -129,7 +145,7 @@
                     <input type="number" name="expired_stock" class="form-control" min="1" required>
                 </div>
                 <div class="mb-3">
-    <label for="loss_price" class="form-label">Harga Kerugian</label>
+    <label for="loss_price" class="form-label">Harga Kerugian (unit)</label>
     <input type="number" name="loss_price" class="form-control" required>
 </div>
 

@@ -47,6 +47,14 @@
     <!-- Sidebar -->
     <div class="sidebar p-3">
         <h5 class="text-white">Admin Menu</h5>
+<ul class="nav flex-column mt-2">
+    <li class="nav-item">
+        <a href="/admin/dashboard" class="nav-link">
+            Dashboard
+        </a>
+    </li>
+    {{-- menu lainnya --}}
+
 
         <a href="{{ route('admin.product.index') }}" class="{{ Request::routeIs('admin.product.*') ? 'active' : '' }}">
             <i class="bi bi-box"></i> Product
@@ -64,7 +72,7 @@
             <i class="bi-clock-history"></i> Riwayat Pesanan
         </a>
 
-        <a href="{{ route('admin.credits.index') }}" class="{{ Request::routeIs('admin.credits.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.credits.index') }}" class="{{ Request::routeIs('admin.credits.index*') ? 'active' : '' }}">
             <i class="bi bi-credit-card"></i> Kredit
         </a>
 
@@ -76,15 +84,13 @@
             <i class="bi bi-people"></i> User
         </a>
 
-        {{-- <a href="{{ route('') }}" class="{{ Request::routeIs('admin.financial') ? 'active' : '' }}">
-            <i class="bi bi-cash-stack"></i> Laporan Keuangan
-        </a> --}}
+
 
         <a href="{{ route('admin.laporan.index') }}"
    class="{{ Request::routeIs('admin.laporan.index') ? 'active' : '' }}">
     <i class="bi bi-cash-stack"></i> Laporan Keuangan
 </a>
-
+</ul>
     </div>
 
     <!-- Content -->

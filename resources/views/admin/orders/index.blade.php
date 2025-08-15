@@ -13,7 +13,6 @@
                 <th>Nama User</th>
                 <th>Metode Pembayaran</th>
                 <th>Pengiriman</th>
-
                 <th>Status</th>
                 <th>Total Harga</th>
                 <th>Tanggal</th>

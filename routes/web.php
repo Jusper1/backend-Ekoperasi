@@ -6,6 +6,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminLoginController;
@@ -29,9 +30,7 @@ Route::post('/admin/logout', [AdminLoginController::class, 'logout'])->name('adm
 
 
 Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    });
+    Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
     Route::prefix('admin/orders')->name('admin.orders.')->group(function () {
         Route::get('/', [OrderWebController::class, 'index'])->name('index');
@@ -91,6 +90,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
 });
 
 Route::get('/laporan', [FinancialReportController::class, 'index'])->name('admin.laporan.index');
+Route::get('/admin/laporan/pdf', [FinancialReportController::class, 'exportPdf'])
+    ->name('admin.laporan.pdf');
 
 
 });

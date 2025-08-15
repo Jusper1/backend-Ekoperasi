@@ -17,6 +17,11 @@ class Stokbahan extends Model
         'purchase_price',
         'loss_price',
         'keterangan',
+        'expired_at'
+    ];
+
+     protected $casts = [
+        'expired_at' => 'date'
     ];
 
     public function product()
