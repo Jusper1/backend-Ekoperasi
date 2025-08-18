@@ -1,6 +1,17 @@
 @extends('layouts.admin')
 
 @section('content')
+<form method="GET" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari berdasarkan nama user ...">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Cari</button>
+        </div>
+    </div>
+</form>
+
 <h2>Riwayat Kredit Lunas</h2>
 
 <table class="table">
@@ -33,4 +44,6 @@
         @endforelse
     </tbody>
 </table>
+{{ $credits->links() }}
+
 @endsection

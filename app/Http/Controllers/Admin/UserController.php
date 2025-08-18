@@ -11,7 +11,14 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::all();
+        $users = User::when(request('q'), function ($q) {
+            $q->where('name', 'like', '%'.request('q').'%')
+              ->orWhere('email', 'like', '%'.request('q').'%');
+        })
+        ->orderBy('name')
+        ->paginate(10)
+        ->withQueryString();
+
         return view('admin.users.index', compact('users'));
     }
 

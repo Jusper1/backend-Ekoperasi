@@ -24,6 +24,20 @@
         </div>
 
         <div class="mb-3">
+            <label for="category_id" class="form-label">Kategori</label>
+            <select name="category_id" class="form-control" required>
+                <option value="">-- Pilih Kategori --</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}"
+                        {{ old('category_id', $product->category_id ?? '') == $category->id ? 'selected' : '' }}>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+
+        <div class="mb-3">
             <label for="image_url" class="form-label">URL Gambar</label>
             <input type="url" name="image_url" class="form-control" value="{{ old('image_url', $product->image_url) }}" required>
         </div>

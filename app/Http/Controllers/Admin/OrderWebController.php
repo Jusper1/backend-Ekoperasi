@@ -21,10 +21,19 @@ class OrderWebController extends Controller
         return view('admin.orders.index', compact('orders'));
     }
 
-    // Menampilkan riwayat pesanan
+
     public function history()
     {
-        $orders = Order::whereIn('status', ['completed', 'canceled'])->latest()->get();
+        $orders = Order::whereIn('status', ['completed', 'canceled'])
+            ->when(request('q'), function ($q) {
+                $q->whereHas('user', function ($sub) {
+                    $sub->where('name', 'like', '%'.request('q').'%');
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.orders.history', compact('orders'));
     }
 

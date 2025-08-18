@@ -8,6 +8,21 @@
         <strong>Total Stok:</strong> {{ $product->stokbahans->sum('stock_quantity') }} {{ $product->stokbahans->first()->unit ?? '-' }}
     </div>
 
+   {{-- Filter Jenis (Semua / Pemasukan / Pengeluaran) --}}
+<form method="GET" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <select name="filter" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Semua --</option>
+                <option value="masuk"  {{ request('filter')=='masuk'  ? 'selected' : '' }}>Pemasukan</option>
+                <option value="keluar" {{ request('filter')=='keluar' ? 'selected' : '' }}>Pengeluaran</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+
+
      <div class="mt-3 d-flex gap-2">
         <!-- Tombol Modal Tambah Stok -->
         <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah Stok</button>
@@ -30,10 +45,11 @@
                     <th>Total Biaya</th>
                     {{-- <th>Kerugian</th> --}}
                     <th>Keterangan</th>
+                    <th>Kadaluarsa</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($product->stokbahans as $item)
+                @foreach($stokbahans as $item)
                 <tr>
                     <td>{{ $item->created_at->format('d-m-Y H:i') }}</td>
                     <td>
@@ -57,10 +73,32 @@
                     @endif
                 </td>
                     <td>{{ $item->keterangan }}</td>
+
+                    {{-- Tambahan hitung kadaluarsa --}}
+                <td>
+                    @if($item->expired_at)
+                        @php
+                            $selisih = \Carbon\Carbon::now()->diffInDays(\Carbon\Carbon::parse($item->expired_at), false);
+                        @endphp
+
+                        @if($selisih > 0)
+                            <span class="text-warning">{{ $selisih }} hari lagi</span>
+                        @elseif($selisih === 0)
+                            <span class="text-danger">Hari ini kadaluarsa</span>
+                        @else
+                            <span class="text-danger">Sudah kadaluarsa {{ abs($selisih) }} hari</span>
+                        @endif
+                    @else
+                        <span class="text-muted">Tidak ada tanggal</span>
+                    @endif
+                </td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
+        <div class="mt-3">
+    {{ $stokbahans->withQueryString()->links() }}
+</div>
     </div>
 
 

@@ -18,6 +18,7 @@ class ProductController extends Controller
             'price' => $product->price,
             'image_url' => $product->image_url,
             'stock_quantity' => (int) $product->stokbahans()->sum('stock_quantity'), // stok terbaru
+            'category_id' => $product->category_id,
         ];
     });
 
@@ -44,6 +45,7 @@ class ProductController extends Controller
                 'price' => $product->price,
                 'image_url' => $product->image_url,
                 'stock_quantity' => (int) $product->stokbahans()->sum('stock_quantity'), // stok terbaru
+                'category_id' => $product->category_id,
             ]
         ], 200);
     }

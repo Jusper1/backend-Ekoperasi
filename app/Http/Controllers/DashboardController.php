@@ -8,7 +8,7 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index()
+     public function index()
     {
 
         $expiredStok = Stokbahan::whereDate('expired_at', '<', Carbon::today())
@@ -16,9 +16,13 @@ class DashboardController extends Controller
             ->get();
 
 
-        $hampirExpired = Stokbahan::whereDate('expired_at', Carbon::today()->addDays(3))
+        $hampirExpired = Stokbahan::whereBetween('expired_at', [
+                Carbon::today(),
+                Carbon::today()->addDays(3)
+            ])
             ->where('stock_quantity', '>', 0)
             ->get();
+
 
         $totalStokBahan = Stokbahan::sum('stock_quantity');
 

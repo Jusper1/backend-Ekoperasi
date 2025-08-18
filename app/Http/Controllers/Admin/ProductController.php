@@ -2,23 +2,31 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Product;
+use App\Models\Category;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 
 class ProductController extends Controller
 {
     // Tampilkan semua produk di halaman admin
     public function index()
     {
-        $products = Product::all();
+        $products = Product::when(request('q'), function ($q) {
+        $q->where('name', 'like', '%' . request('q') . '%');
+        })
+        ->orderBy('created_at', 'desc')
+        ->paginate(10)
+        ->withQueryString();
+
         return view('admin.product.index', compact('products'));
     }
 
     // Tampilkan form tambah produk
     public function create()
     {
-        return view('admin.product.create');
+        $categories = Category::all();
+        return view('admin.product.create', compact('categories'));
     }
 
     // Simpan produk baru dari form
@@ -29,6 +37,7 @@ class ProductController extends Controller
             'description' => 'required|string',
             'price' => 'required|numeric',
             'image_url' => 'required|url',
+            'category_id'  => 'required|exists:categories,id',
         ]);
 
         Product::create($request->all());
@@ -40,7 +49,8 @@ class ProductController extends Controller
     public function edit($id)
     {
         $product = Product::findOrFail($id);
-        return view('admin.product.edit', compact('product'));
+        $categories = Category::all();
+        return view('admin.product.edit', compact('product','categories'));
     }
 
     // Update produk yang diedit
@@ -51,6 +61,7 @@ class ProductController extends Controller
             'description' => 'required|string',
             'price' => 'required|numeric',
             'image_url' => 'required|url',
+            'category_id'  => 'required|exists:categories,id',
         ]);
 
         $product = Product::findOrFail($id);

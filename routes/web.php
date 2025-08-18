@@ -1,11 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Models\Category;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\Admin\UserController;
@@ -59,6 +60,12 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/{productId}/tambah', [StokbahanController::class, 'tambahStok'])->name('tambah');
     Route::post('/{productId}/kurang', [StokbahanController::class, 'kurangiStok'])->name('kurang');
 });
+
+
+    Route::get('/categories', function () {
+    return response()->json(Category::all());
+});
+
 
 
     Route::prefix('admin/user')->name('admin.user.')->group(function () {

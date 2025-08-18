@@ -14,6 +14,7 @@ class Product extends Model
         'price',
         'description',
         'image_url',
+        'category_id',
         // Tambahkan atribut lain yang diperlukan
     ];
 
@@ -32,4 +33,10 @@ class Product extends Model
     {
         return $this->hasMany(Stokbahan::class, 'product_id', 'id');
     }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
 }

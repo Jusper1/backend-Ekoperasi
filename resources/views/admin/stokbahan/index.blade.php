@@ -1,6 +1,20 @@
 @extends('layouts.admin')
 
 @section('content')
+<form method="GET" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input name="q"
+                   value="{{ request('q') }}"
+                   class="form-control"
+                   placeholder="Cari berdasarkan nama produk...">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Cari</button>
+        </div>
+    </div>
+</form>
+
 <div class="container mt-4">
     <h3>Stok Bahan</h3>
 
@@ -30,5 +44,7 @@
             @endforeach
         </tbody>
     </table>
+    {{ $products->links() }}
+
 </div>
 @endsection

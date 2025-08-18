@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -38,6 +39,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/products/create', [ProductController::class, 'store'])->name('store');
     Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('destroy');
     Route::put('/products/{id}', [ProductController::class, 'update'])->name('update');
+
+     Route::get('/categories', function () {
+    return Category::all(); // langsung array, Flutter bisa map
+    });
 
     // Route untuk order
     Route::apiResource('orders', OrderController::class);

@@ -109,10 +109,16 @@ public function show($id)
 
     public function history()
 {
-    $credits = CreditOrder::with('order.user')
-                ->where('status', 'paid')
-                ->orderBy('updated_at', 'desc')
-                ->get();
+   $credits = CreditOrder::with('order.user')
+    ->where('status', 'paid')
+    ->when(request('q'), function ($q) {
+        $q->whereHas('order.user', function ($sub) {
+            $sub->where('name', 'like', '%'.request('q').'%');
+        });
+    })
+    ->orderBy('updated_at', 'desc')
+    ->paginate(10)
+    ->withQueryString();
 
     return view('admin.credits.history', compact('credits'));
 }

@@ -11,7 +11,14 @@ class StokbahanController extends Controller
 {
     public function index()
     {
-        $products = Product::with('stokbahans')->get(); // ambil semua produk beserta stoknya
+        $products = Product::with('stokbahans')
+        ->when(request('q'), function ($q) {
+            $q->where('name', 'like', '%'.request('q').'%');
+        })
+        ->orderBy('name')
+        ->paginate(10)
+        ->withQueryString();
+
         return view('admin.stokbahan.index', compact('products'));
     }
 
@@ -98,21 +105,47 @@ public function kurangiStok(Request $request, $id)
 {
     $request->validate([
         'expired_stock' => 'required|numeric|min:1',
-        'loss_price' => 'required|numeric|min:0',
-        'keterangan' => 'required|string|max:255',
+        'loss_price'    => 'required|numeric|min:0',
+        'keterangan'    => 'required|string|max:255',
     ]);
 
-    $stokbahan = Stokbahan::create([
-        'product_id' => $id,
-        'stock_quantity' => -$request->expired_stock, // negatif
-        'unit' => 'pcs',
-        'purchase_price' => 0,
-        'loss_price' => $request->loss_price,
-        'keterangan' => $request->keterangan,
-    ]);
+    $jumlahKurang = $request->expired_stock;
 
-    return back()->with('success', 'Stok berhasil dikurangi');
+    // Ambil stok yang masih tersisa (stock_quantity > 0) dan urutkan berdasarkan expired_at yang paling dekat
+    $stokList = Stokbahan::where('product_id', $id)
+        ->where('stock_quantity', '>', 0)
+        ->orderBy('expired_at', 'asc')
+        ->get();
+
+    foreach ($stokList as $stok) {
+        // kalau stok ini cukup menampung pengurangan
+        if ($stok->stock_quantity >= $jumlahKurang) {
+            $stok->stock_quantity -= $jumlahKurang;
+            $stok->keterangan = $request->keterangan;
+            $stok->loss_price = $request->loss_price; // set loss price sesuai input
+            $stok->save();
+
+            // selesai
+            $jumlahKurang = 0;
+            break;
+        } else {
+            // kalau stok kurang dari kebutuhan, habiskan stok ini dulu
+            $jumlahKurang -= $stok->stock_quantity;
+            $stok->stock_quantity = 0;
+            $stok->keterangan = $request->keterangan;
+            $stok->loss_price = $request->loss_price;
+            $stok->save();
+        }
+    }
+
+    // Jika masih ada sisa pengurangan (stok fisik tidak cukup), bisa ditangani sesuai kebutuhan
+    if ($jumlahKurang > 0) {
+        return back()->with('error', 'Stok tidak mencukupi untuk dikurangi');
+    }
+
+    return back()->with('success', 'Stok berhasil dikurangi sesuai tanggal expired terdekat (FEFO)');
 }
+
 
 
 
@@ -142,13 +175,25 @@ public function kurangiStok(Request $request, $id)
     }
 
     public function detail($productId)
-{
-    $product = Product::with('stokbahans')->findOrFail($productId);
+    {
+        $product = Product::findOrFail($productId);
 
-    return view('admin.stokbahan.detail', [
-        'product' => $product
-    ]);
-}
+        // ambil relasi stokbahans + filter + order + paginate
+        $stokbahans = $product->stokbahans()
+            ->when(request('filter') == 'masuk', function ($q) {
+                $q->where('stock_quantity', '>', 0);
+            })
+            ->when(request('filter') == 'keluar', function ($q) {
+                $q->where('stock_quantity', '<', 0);
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('admin.stokbahan.detail', [
+            'product'     => $product,
+            'stokbahans'  => $stokbahans
+        ]);
+    }
 
 
 }

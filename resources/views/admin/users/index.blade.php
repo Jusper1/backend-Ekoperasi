@@ -2,6 +2,20 @@
 
 @section('content')
 <div class="container mt-4">
+    <form method="GET" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input name="q"
+                   value="{{ request('q') }}"
+                   class="form-control"
+                   placeholder="Cari berdasarkan nama atau email...">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Cari</button>
+        </div>
+    </div>
+</form>
+
     <h3>Daftar User</h3>
 
     <!-- Tombol Tambah User -->
@@ -63,5 +77,7 @@
             @endforelse
         </tbody>
     </table>
+    {{ $users->links() }}
+
 </div>
 @endsection

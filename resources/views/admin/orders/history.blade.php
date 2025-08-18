@@ -2,6 +2,17 @@
 
 @section('content')
 <div class="container mt-4">
+    <form method="GET" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari berdasarkan nama user...">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Cari</button>
+        </div>
+    </div>
+</form>
+
     <h3>Riwayat Pesanan</h3>
 
     <a href="{{ route('admin.orders.index') }}" class="btn btn-primary mb-3">Kembali ke Pesanan Aktif</a>
@@ -52,5 +63,6 @@
             @endforelse
         </tbody>
     </table>
+    {{ $orders->links() }}
 </div>
 @endsection
